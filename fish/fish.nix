@@ -31,6 +31,7 @@
     bind \ed kill-bigword
     bind \e\x7f backward-kill-bigword
     bind \eb backward-bigword
+    bind \ef forward-bigword
     bind \cx\ce edit_command_buffer
     bind f10 fish-omnibuild
     bind \ew fish-full-path
