@@ -35,10 +35,8 @@ jobs:
       - name: Install home-manager
         run: |
           set -e -x
-          nix-channel --add \
-            "https://github.com/nix-community/home-manager/"\
-            "archive/release-26.05.tar.gz" \
-            home-manager
+          base=https://github.com/nix-community/home-manager
+          nix-channel --add "$base/archive/release-26.05.tar.gz" home-manager
           nix-channel --update -v
           export NIX_PATH=${NIX_PATH:+$NIX_PATH:}$HOME/.nix-defexpr/channels
           NIX_PATH="$NIX_PATH:/nix/var/nix/profiles/per-user/root/channels"
