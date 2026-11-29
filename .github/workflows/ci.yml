@@ -3,7 +3,7 @@ name: CI
 on: [workflow_dispatch, push, pull_request]  # yamllint disable-line rule:truthy
 jobs:
   omnilint:
-    uses: lpenz/omnilint/.github/workflows/omnilint.yml@v0.10.3
+    uses: lpenz/omnilint/.github/workflows/omnilint.yml@v0.11.0
   nix:
     name: nix (${{ matrix.system }})
     runs-on: ${{ matrix.runner }}
