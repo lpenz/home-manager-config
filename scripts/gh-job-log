@@ -59,23 +59,36 @@ def current_branch():
 
 def job_logs(job_id, repo):
     """Print the job row and return the job's logs."""
-    api = subprocess.run(
-        ["gh", "api", f"repos/{repo}/actions/jobs/{job_id}", "--jq",
-         "{databaseId: .id, status, conclusion, name}"],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    try:
+        api = subprocess.run(
+            ["gh", "api", f"repos/{repo}/actions/jobs/{job_id}", "--jq",
+             "{databaseId: .id, status, conclusion, name}"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except subprocess.CalledProcessError as exc:
+        sys.exit(
+            f"Could not fetch job {job_id}: {exc.stderr.strip()}"
+        )
     print(job_row(json.loads(api.stdout)))
-    logs = run_gh(["run", "view", "--job", str(job_id), "--log"], repo)
+    try:
+        logs = run_gh(["run", "view", "--job", str(job_id), "--log"], repo)
+    except subprocess.CalledProcessError:
+        logs = ""
     if logs:
         return logs
-    return subprocess.run(
-        ["gh", "api", f"repos/{repo}/actions/jobs/{job_id}/logs"],
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout
+    try:
+        return subprocess.run(
+            ["gh", "api", f"repos/{repo}/actions/jobs/{job_id}/logs"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+    except subprocess.CalledProcessError as exc:
+        sys.exit(
+            f"Could not fetch logs for job {job_id}: {exc.stderr.strip()}"
+        )
 
 
 def parse_time(value):
