@@ -1,6 +1,9 @@
 { pkgs }:
 {
   enable = true;
+  # nixvim builds its own pkgs; keep it aligned with the host config.
+  nixpkgs.source = pkgs.path;
+  nixpkgs.config.allowUnfree = true;
   viAlias = true;
   vimAlias = true;
   vimdiffAlias = true;
