@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+# pylint: disable=invalid-name
+"""Watch a GitHub Actions run for the current branch.
+
+By default, watch the latest running workflow run. With --run, trigger a
+workflow run first and watch that one instead.
+"""
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from functools import partial
+
+DEFAULT_WORKFLOW = "ci.yml"
+POLL_ATTEMPTS = 20
+POLL_INTERVAL = 0.5
+
+
+def run(cmd, check=True):
+    """Run a command and return its trimmed stdout."""
+    return subprocess.run(
+        cmd,
+        check=check,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
+def current_branch():
+    """Return the current branch name, or an empty string."""
+    return run(["git", "branch", "--show-current"])
+
+
+def push_branch(branch):
+    """Push branch to origin, or to its upstream if it is checked out."""
+    cmd = ["git", "push"] if branch == current_branch() else [
+        "git", "push", "origin", branch
+    ]
+    print(f"Pushing branch {branch}...")
+    try:
+        run(cmd)
+    except subprocess.CalledProcessError as exc:
+        sys.exit(f"Could not push branch {branch}: {exc.stderr.strip()}")
+
+
+def list_runs(branch, workflow=None, limit=50):
+    """Return the workflow runs on branch, optionally filtered by workflow."""
+    cmd = [
+        "gh", "run", "list", "--limit", str(limit), "--branch", branch
+    ]
+    if workflow:
+        cmd += ["--workflow", workflow]
+    cmd += ["--json", "databaseId,status"]
+    return json.loads(run(cmd))
+
+
+def latest_run_id(workflow, branch):
+    """Return the id of the latest run of workflow on branch, or None."""
+    runs = list_runs(branch, workflow, limit=1)
+    return runs[0]["databaseId"] if runs else None
+
+
+def running_run_id(branch, workflow=None):
+    """Return the id of the newest non-completed run, or None."""
+    for run_info in list_runs(branch, workflow):
+        if run_info["status"] != "completed":
+            return run_info["databaseId"]
+    return None
+
+
+def wait_for_run(lookup, previous=None):
+    """Poll lookup until it returns a new run id, or None on timeout."""
+    for _ in range(POLL_ATTEMPTS):
+        run_id = lookup()
+        if run_id and run_id != previous:
+            return run_id
+        time.sleep(POLL_INTERVAL)
+    return None
+
+
+def watch(run_id):
+    """Follow the given workflow run until it completes."""
+    print(f"Watching run {run_id}...")
+    subprocess.run(["gh", "run", "watch", str(run_id)], check=True)
+
+
+def main():
+    """Parse args, optionally trigger a run, then watch it."""
+    parser = argparse.ArgumentParser(
+        description=(
+            "Watch the latest running GitHub Actions run for the current "
+            "branch, or trigger a new one with --run."
+        )
+    )
+    parser.add_argument(
+        "-r",
+        "--run",
+        action="store_true",
+        help="trigger a workflow run before watching",
+    )
+    parser.add_argument(
+        "-p",
+        "--push",
+        action="store_true",
+        help=(
+            "push the branch being watched (from --branch, or the current "
+            "branch) before triggering or watching"
+        ),
+    )
+    parser.add_argument(
+        "-b",
+        "--branch",
+        help="branch to look for runs on (default: current branch)",
+    )
+    parser.add_argument(
+        "-w",
+        "--workflow",
+        help=(
+            "with --run, workflow file to trigger (default: ci.yml); "
+            "otherwise filter runs by workflow name or filename"
+        ),
+    )
+    args = parser.parse_args()
+
+    branch = args.branch or current_branch()
+    if not branch:
+        sys.exit(
+            "Could not determine the current branch: "
+            "pass --branch or use a checked-out branch"
+        )
+
+    if args.push:
+        push_branch(branch)
+
+    if args.run:
+        workflow = args.workflow or DEFAULT_WORKFLOW
+        print(f"Triggering workflow {workflow} on branch: {branch}")
+        old_run_id = latest_run_id(workflow, branch)
+        run(["gh", "workflow", "run", workflow, "--ref", branch])
+
+        print("Waiting for run to appear...")
+        run_id = wait_for_run(
+            partial(latest_run_id, workflow, branch), previous=old_run_id
+        )
+        if not run_id:
+            sys.exit("Timed out waiting for run to appear")
+    else:
+        lookup = partial(running_run_id, branch, args.workflow)
+        run_id = wait_for_run(lookup) if args.push else lookup()
+        if not run_id:
+            sys.exit(f"No running runs found on branch {branch}")
+
+    watch(run_id)
+
+
+if __name__ == "__main__":
+    main()
