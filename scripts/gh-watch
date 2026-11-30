@@ -8,6 +8,7 @@ workflow run first and watch that one instead.
 
 import argparse
 import json
+import shlex
 import subprocess
 import sys
 import time
@@ -18,8 +19,14 @@ POLL_ATTEMPTS = 20
 POLL_INTERVAL = 0.5
 
 
+def trace(cmd):
+    """Print a command the way set -x does."""
+    print(f"+ {shlex.join(cmd)}", file=sys.stderr, flush=True)
+
+
 def run(cmd, check=True):
     """Run a command and return its trimmed stdout."""
+    trace(cmd)
     return subprocess.run(
         cmd,
         check=check,
@@ -39,9 +46,9 @@ def push_branch(branch, force=False):
     if branch != current_branch():
         cmd += ["origin", branch]
     if force:
-        print(f"Force-pushing branch {branch}...")
+        print(f"Force-pushing branch {branch}...", flush=True)
     else:
-        print(f"Pushing branch {branch}...")
+        print(f"Pushing branch {branch}...", flush=True)
     try:
         run(cmd)
     except subprocess.CalledProcessError as exc:
@@ -85,8 +92,10 @@ def wait_for_run(lookup, previous=None):
 
 def watch(run_id):
     """Follow the given workflow run until it completes."""
-    print(f"Watching run {run_id}...")
-    subprocess.run(["gh", "run", "watch", str(run_id)], check=True)
+    print(f"Watching run {run_id}...", flush=True)
+    cmd = ["gh", "run", "watch", str(run_id)]
+    trace(cmd)
+    subprocess.run(cmd, check=True)
 
 
 def main():
@@ -148,11 +157,11 @@ def main():
 
     if args.run:
         workflow = args.workflow or DEFAULT_WORKFLOW
-        print(f"Triggering workflow {workflow} on branch: {branch}")
+        print(f"Triggering workflow {workflow} on branch: {branch}", flush=True)
         old_run_id = latest_run_id(workflow, branch)
         run(["gh", "workflow", "run", workflow, "--ref", branch])
 
-        print("Waiting for run to appear...")
+        print("Waiting for run to appear...", flush=True)
         run_id = wait_for_run(
             partial(latest_run_id, workflow, branch), previous=old_run_id
         )
