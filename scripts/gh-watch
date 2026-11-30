@@ -33,12 +33,15 @@ def current_branch():
     return run(["git", "branch", "--show-current"])
 
 
-def push_branch(branch):
+def push_branch(branch, force=False):
     """Push branch to origin, or to its upstream if it is checked out."""
-    cmd = ["git", "push"] if branch == current_branch() else [
-        "git", "push", "origin", branch
-    ]
-    print(f"Pushing branch {branch}...")
+    cmd = ["git", "push"] + (["--force"] if force else [])
+    if branch != current_branch():
+        cmd += ["origin", branch]
+    if force:
+        print(f"Force-pushing branch {branch}...")
+    else:
+        print(f"Pushing branch {branch}...")
     try:
         run(cmd)
     except subprocess.CalledProcessError as exc:
@@ -110,6 +113,12 @@ def main():
         ),
     )
     parser.add_argument(
+        "-f",
+        "--force",
+        action="store_true",
+        help="with --push, force-push the branch",
+    )
+    parser.add_argument(
         "-b",
         "--branch",
         help="branch to look for runs on (default: current branch)",
@@ -124,6 +133,9 @@ def main():
     )
     args = parser.parse_args()
 
+    if args.force and not args.push:
+        parser.error("--force can only be used with --push")
+
     branch = args.branch or current_branch()
     if not branch:
         sys.exit(
@@ -132,7 +144,7 @@ def main():
         )
 
     if args.push:
-        push_branch(branch)
+        push_branch(branch, force=args.force)
 
     if args.run:
         workflow = args.workflow or DEFAULT_WORKFLOW
