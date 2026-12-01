@@ -22,7 +22,7 @@
       };
     };
     omnilint = {
-      url = "github:lpenz/omnilint/0.10.3";
+      url = "github:lpenz/omnilint/0.11.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     llm-agents = {
