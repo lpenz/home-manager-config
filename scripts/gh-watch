@@ -157,7 +157,10 @@ def main():
 
     if args.run:
         workflow = args.workflow or DEFAULT_WORKFLOW
-        print(f"Triggering workflow {workflow} on branch: {branch}", flush=True)
+        print(
+            f"Triggering workflow {workflow} on branch: {branch}",
+            flush=True,
+        )
         old_run_id = latest_run_id(workflow, branch)
         run(["gh", "workflow", "run", workflow, "--ref", branch])
 

@@ -22,7 +22,7 @@
     let
       user = "lpenz";
       urxvtnotify = ./scripts/urxvt-notify;
-      mkHomeConfig = system:
+      mkHomeConfig = system: extraModules:
         let
           pkgs = import nixpkgs {
             inherit system;
@@ -37,13 +37,14 @@
           modules = [
             nixvim.homeModules.nixvim
             ./home.nix
-          ];
+          ] ++ extraModules;
         };
     in
     {
       homeConfigurations = {
-        "lpenz@htpc" = mkHomeConfig "aarch64-linux";
-        "lpenz" = mkHomeConfig "x86_64-linux";
+        "lpenz@htpc" = mkHomeConfig "aarch64-linux" [ ];
+        "lpenz" = mkHomeConfig "x86_64-linux" [ ];
+        "lpenz@carbonl" = mkHomeConfig "x86_64-linux" [ ./carbonl.nix ];
       };
     };
 }
