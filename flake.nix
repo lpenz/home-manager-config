@@ -8,22 +8,35 @@
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    cachix.url = "github:cachix/cachix";
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
+    cachix = {
+      url = "github:cachix/cachix";
+      inputs.devenv.inputs.flake-parts.follows = "flake-parts";
+    };
     nixvim = {
       url = "github:nix-community/nixvim/nixos-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
     };
     omnilint = {
       url = "github:lpenz/omnilint/0.10.3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.flake-parts.follows = "flake-parts";
+    };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, cachix, nixvim, omnilint, ... }:
+  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, cachix, nixvim, omnilint, llm-agents, ... }:
     let
       user = "lpenz";
       urxvtnotify = ./scripts/urxvt-notify;
-      mkHomeConfig = system: extraModules:
+      mkHomeConfig = system: extraModules: extraSpecialArgs:
         let
           pkgs = import nixpkgs {
             inherit system;
@@ -40,7 +53,7 @@
           inherit pkgs;
           extraSpecialArgs = {
             inherit user urxvtnotify execpermfix omnilint fundle pkgsUnstable;
-          };
+          } // extraSpecialArgs;
           modules = [
             nixvim.homeModules.nixvim
             ./home.nix
@@ -49,9 +62,11 @@
     in
     {
       homeConfigurations = {
-        "lpenz@htpc" = mkHomeConfig "aarch64-linux" [ ];
-        "lpenz" = mkHomeConfig "x86_64-linux" [ ];
-        "lpenz@carbonl" = mkHomeConfig "x86_64-linux" [ ./carbonl.nix ];
+        "lpenz@htpc" = mkHomeConfig "aarch64-linux" [ ] { };
+        "lpenz" = mkHomeConfig "x86_64-linux" [ ] { };
+        "lpenz@carbonl" = mkHomeConfig "x86_64-linux" [ ./carbonl.nix ] {
+          inherit llm-agents;
+        };
       };
     };
 }
