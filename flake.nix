@@ -3,6 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -18,7 +19,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, cachix, nixvim, omnilint, ... }:
+  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, cachix, nixvim, omnilint, ... }:
     let
       user = "lpenz";
       urxvtnotify = ./scripts/urxvt-notify;
@@ -28,12 +29,18 @@
             inherit system;
             config.allowUnfree = true;
           };
+          pkgsUnstable = import nixpkgs-unstable {
+            inherit system;
+            config.allowUnfree = true;
+          };
           execpermfix = (import ./mypkgs/execpermfix.nix) { inherit pkgs; };
           fundle = (import ./mypkgs/fundle.nix) { inherit pkgs; };
         in
         home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
-          extraSpecialArgs = { inherit user urxvtnotify execpermfix omnilint fundle; };
+          extraSpecialArgs = {
+            inherit user urxvtnotify execpermfix omnilint fundle pkgsUnstable;
+          };
           modules = [
             nixvim.homeModules.nixvim
             ./home.nix

@@ -1,5 +1,8 @@
-_:
+{ pkgsUnstable, ... }:
 
 {
-  programs.opencode.enable = true;
+  programs.opencode = {
+    enable = true;
+    package = pkgsUnstable.opencode;
+  };
 }
