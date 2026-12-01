@@ -12,14 +12,12 @@
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
-    cachix = {
-      url = "github:cachix/cachix";
-      inputs.devenv.inputs.flake-parts.follows = "flake-parts";
-    };
+    systems.url = "github:nix-systems/default";
     nixvim = {
       url = "github:nix-community/nixvim/nixos-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
+      inputs.systems.follows = "systems";
     };
     omnilint = {
       url = "github:lpenz/omnilint/0.10.3";
@@ -29,10 +27,11 @@
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
       inputs.flake-parts.follows = "flake-parts";
+      inputs.systems.follows = "systems";
     };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, cachix, nixvim, omnilint, llm-agents, ... }:
+  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, nixvim, omnilint, llm-agents, ... }:
     let
       user = "lpenz";
       urxvtnotify = ./scripts/urxvt-notify;
