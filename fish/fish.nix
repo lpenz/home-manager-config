@@ -38,6 +38,9 @@
     bind \e1 fish-sudo-line
     bind \e! fish-sudo-line
     bind \em fish-repeat-last-word
+    bind \e. fish-yank-last-arg
+    bind \e, 'fish-yank-last-arg --previous-token'
+    bind \e/ 'fish-yank-last-arg --next-token'
     bind \ei fish-pager-vim
     bind \eh fish-help-this
     # Update the symlink for the SSH Auth Socket
@@ -77,6 +80,11 @@
       fish_commandline_append ' 2>&1 | vi -'
     '';
     fish-repeat-last-word.body = builtins.readFile ./fish-repeat-last-word.fish;
+    fish-yank-last-arg.body = builtins.readFile ./fish-yank-last-arg.fish;
+    fish-yank-last-arg-reset = {
+      onEvent = [ "fish_prompt" "fish_cancel" ];
+      body = "set --erase --global __fish_yank_last_arg_index";
+    };
     fish-comment-toggle.body = builtins.readFile ./fish-comment-toggle.fish;
   };
   plugins = [
