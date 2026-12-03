@@ -15,7 +15,7 @@ import time
 from functools import partial
 
 DEFAULT_WORKFLOW = "ci.yml"
-POLL_ATTEMPTS = 20
+DEFAULT_TIMEOUT = 10.0
 POLL_INTERVAL = 0.5
 
 
@@ -80,14 +80,17 @@ def running_run_id(branch, workflow=None):
     return None
 
 
-def wait_for_run(lookup, previous=None):
+def wait_for_run(lookup, previous=None, timeout=DEFAULT_TIMEOUT):
     """Poll lookup until it returns a new run id, or None on timeout."""
-    for _ in range(POLL_ATTEMPTS):
+    deadline = time.monotonic() + timeout
+    while True:
         run_id = lookup()
         if run_id and run_id != previous:
             return run_id
-        time.sleep(POLL_INTERVAL)
-    return None
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return None
+        time.sleep(min(POLL_INTERVAL, remaining))
 
 
 def watch(run_id):
@@ -128,6 +131,17 @@ def main():
         help="with --push, force-push the branch",
     )
     parser.add_argument(
+        "-t",
+        "--timeout",
+        type=float,
+        default=DEFAULT_TIMEOUT,
+        metavar="SECONDS",
+        help=(
+            "how long to look for a run before giving up "
+            f"(default: {DEFAULT_TIMEOUT:g})"
+        ),
+    )
+    parser.add_argument(
         "-b",
         "--branch",
         help="branch to look for runs on (default: current branch)",
@@ -166,15 +180,20 @@ def main():
 
         print("Waiting for run to appear...", flush=True)
         run_id = wait_for_run(
-            partial(latest_run_id, workflow, branch), previous=old_run_id
+            partial(latest_run_id, workflow, branch),
+            previous=old_run_id,
+            timeout=args.timeout,
         )
         if not run_id:
             sys.exit("Timed out waiting for run to appear")
     else:
         lookup = partial(running_run_id, branch, args.workflow)
-        run_id = wait_for_run(lookup) if args.push else lookup()
+        run_id = wait_for_run(lookup, timeout=args.timeout)
         if not run_id:
-            sys.exit(f"No running runs found on branch {branch}")
+            sys.exit(
+                f"No running runs found on branch {branch} "
+                f"after {args.timeout:g}s"
+            )
 
     watch(run_id)
 
