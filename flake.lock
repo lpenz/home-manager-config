@@ -163,16 +163,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1795956675,
-        "narHash": "sha256-Xv4XpTQqZNWWOrkC7SWY/57IW8xP0Bmwgy9/b7CQQEc=",
+        "lastModified": 1796315162,
+        "narHash": "sha256-v+dFKgpbwAdarhboXbM2mhjqVDoThbO3j1ndOHLpemY=",
         "owner": "lpenz",
         "repo": "omnilint",
-        "rev": "3495a73c5261f5719c29084d3b1b34d94c3766e0",
+        "rev": "a57368f2100df6c7a8c41cf9407208e1e5c59262",
         "type": "github"
       },
       "original": {
         "owner": "lpenz",
-        "ref": "0.11.0",
+        "ref": "0.12.0",
         "repo": "omnilint",
         "type": "github"
       }
