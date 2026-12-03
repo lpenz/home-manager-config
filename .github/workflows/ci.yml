@@ -3,7 +3,7 @@ name: CI
 on: [workflow_dispatch, push, pull_request]  # yamllint disable-line rule:truthy
 jobs:
   omnilint:
-    uses: lpenz/omnilint/.github/workflows/omnilint.yml@v0.11.0
+    uses: lpenz/omnilint/.github/workflows/omnilint.yml@v0.12.0
   nix:
     name: nix (${{ matrix.system }})
     runs-on: ${{ matrix.runner }}
@@ -64,7 +64,7 @@ jobs:
           rm -f /home/runner/.config/nix/nix.conf; \
           mv -v /tmp/nix.conf /home/runner/.config/nix/nix.conf; \
           ls -l /home/runner/.config/nix/nix.conf
-      - uses: cachix/cachix-action@v17
+      - uses: cachix/cachix-action@v18.0.0
         with:
           skipPush: ${{ steps.version.outputs.version_commit == '' }}
           name: lpenz
