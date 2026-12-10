@@ -26,14 +26,14 @@ jobs:
         uses: docker://lpenz/ghaction-version-gen:0.21.0
       - uses: cachix/install-nix-action@v32.1.0
         with:
-          nix_path: nixpkgs=channel:nixos-26.05
+          nix_path: nixpkgs=channel:nixos-26.11
           extra_nix_config: experimental-features = nix-command flakes
       - run: nix flake check
       - name: Install home-manager
         run: |
           set -e -x
           base=https://github.com/nix-community/home-manager
-          nix-channel --add "$base/archive/release-26.05.tar.gz" home-manager
+          nix-channel --add "$base/archive/release-26.11.tar.gz" home-manager
           nix-channel --update -v
           export NIX_PATH=${NIX_PATH:+$NIX_PATH:}$HOME/.nix-defexpr/channels
           NIX_PATH="$NIX_PATH:/nix/var/nix/profiles/per-user/root/channels"
