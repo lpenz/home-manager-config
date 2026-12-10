@@ -80,6 +80,9 @@ in
                --prompt_spacing=Sparse \
                --icons='Many icons' \
                --transient=No
+
+          # tide's --show_time only offers %T; show the date as well.
+          set -U tide_time_format '%Y-%m-%d %T'
         '';
       };
       "bin/gh-job-log" = { executable = true; source = ./scripts/gh-job-log; };
