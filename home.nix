@@ -1,5 +1,9 @@
 { config, pkgs, user, urxvtnotify, execpermfix, omnilint, fundle, ... }:
 
+let
+  tideContextItem = (import ./fish/tide-item-context.nix) { inherit pkgs; };
+in
+
 {
   home = {
     stateVersion = "26.11";
@@ -192,6 +196,9 @@
   };
 
   xdg.configFile."nixpkgs/config.nix".text = "{ allowUnfree = true; }\n";
+
+  # Override tide's context prompt item: hostname only, "root@" kept for root.
+  xdg.configFile."fish/conf.d/zz-tide-context.fish".source = tideContextItem;
 
   nix.package = pkgs.nix;
   nix.settings = import ./nix.conf.nix;
