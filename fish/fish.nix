@@ -54,6 +54,21 @@
     end
   '';
   functions = {
+    # Fish's default title prepends "[hostname]" when connected over SSH.
+    # Mirror the default, but leave the hostname out of the title.
+    fish_title.body = ''
+      set -l command
+      if set -q argv[1]
+        set command $argv[1]
+      else
+        # Don't print "fish" because it's redundant
+        set command (status current-command)
+        if test "$command" = fish
+          set command
+        end
+      end
+      echo -- (string sub -l 20 -- $command) (prompt_pwd -d 1 -D 1)
+    '';
     fish-help-this.body = ''
       set cmd (commandline -b)
       if test -z "$cmd"
