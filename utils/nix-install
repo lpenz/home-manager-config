@@ -1,6 +1,6 @@
 #!/bin/bash
 
-vers=25.05
+vers=26.11
 
 set -e -x
 
