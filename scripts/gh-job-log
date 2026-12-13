@@ -40,8 +40,7 @@ def repo_from_origin():
         url = run_git(["config", "--get", "remote.origin.url"])
     except subprocess.CalledProcessError:
         return None
-    if url.endswith(".git"):
-        url = url[:-len(".git")]
+    url = url.removesuffix(".git")
     if "github.com:" in url:
         return url.rsplit("github.com:", 1)[1]
     if "github.com/" in url:
@@ -61,16 +60,19 @@ def job_logs(job_id, repo):
     """Print the job row and return the job's logs."""
     try:
         api = subprocess.run(
-            ["gh", "api", f"repos/{repo}/actions/jobs/{job_id}", "--jq",
-             "{databaseId: .id, status, conclusion, name}"],
+            [
+                "gh",
+                "api",
+                f"repos/{repo}/actions/jobs/{job_id}",
+                "--jq",
+                "{databaseId: .id, status, conclusion, name}",
+            ],
             check=True,
             capture_output=True,
             text=True,
         )
     except subprocess.CalledProcessError as exc:
-        sys.exit(
-            f"Could not fetch job {job_id}: {exc.stderr.strip()}"
-        )
+        sys.exit(f"Could not fetch job {job_id}: {exc.stderr.strip()}")
     print(job_row(json.loads(api.stdout)))
     try:
         logs = run_gh(["run", "view", "--job", str(job_id), "--log"], repo)
@@ -93,7 +95,7 @@ def job_logs(job_id, repo):
 
 def parse_time(value):
     """Parse an ISO timestamp with a trailing Z into a datetime."""
-    return datetime.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return datetime.datetime.fromisoformat(value)
 
 
 def go_duration(seconds):
@@ -128,16 +130,18 @@ def show_fields(fields):
 
 def show_run(run, repo, branch):
     """Print a summary of a workflow run."""
-    now = datetime.datetime.now(datetime.timezone.utc)
-    show_fields([
-        ("repo", repo),
-        ("title", run["displayTitle"]),
-        ("status", f"{run['status']} {run['conclusion']}"),
-        ("workflow", run["workflowName"]),
-        ("branch", branch),
-        ("id", str(run["databaseId"])),
-        ("elapsed", run_elapsed(run, now)),
-    ])
+    now = datetime.datetime.now(datetime.UTC)
+    show_fields(
+        [
+            ("repo", repo),
+            ("title", run["displayTitle"]),
+            ("status", f"{run['status']} {run['conclusion']}"),
+            ("workflow", run["workflowName"]),
+            ("branch", branch),
+            ("id", str(run["databaseId"])),
+            ("elapsed", run_elapsed(run, now)),
+        ]
+    )
 
 
 def show_jobs(jobs):
@@ -224,8 +228,10 @@ def main():
             list_cmd
             + [
                 "--json",
-                "databaseId,status,conclusion,displayTitle,"
-                "workflowName,event,createdAt,startedAt,updatedAt",
+                (
+                    "databaseId,status,conclusion,displayTitle,"
+                    "workflowName,event,createdAt,startedAt,updatedAt"
+                ),
             ],
             repo,
         )
