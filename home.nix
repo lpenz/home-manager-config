@@ -196,6 +196,11 @@ in
     nixvim = (import ./neovim.nix) {
       inherit pkgs;
     };
+
+    # tmux
+    tmux = (import ./tmux.nix) {
+      inherit pkgs;
+    };
   };
 
   xdg.configFile."nixpkgs/config.nix".text = "{ allowUnfree = true; }\n";
