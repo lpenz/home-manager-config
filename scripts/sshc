@@ -1,0 +1,31 @@
+#!/bin/bash
+
+opts=()
+if [ "$1" = "-t" ]; then
+    opts+=(-t)
+    shift
+fi
+
+dest=$1
+shift
+
+set -e -x
+
+if [ -z "$dest" ] || [[ $dest == -* ]]; then
+    echo "sshc: missing destination" >&2
+    exit 2
+fi
+
+runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+
+systemctl --user start "$(systemd-escape --template=ssh-master@.service -- "$dest")"
+
+exec ssh \
+    "${opts[@]}" \
+    -o ForwardAgent=yes \
+    -o ForwardX11=yes \
+    -o ControlMaster=no \
+    -o ControlPath="$runtime/ssh-control-%C" \
+    -o ControlPersist=no \
+    "$dest" \
+    "$@"

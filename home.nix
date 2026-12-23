@@ -91,6 +91,8 @@ in
       "bin/id-prefix-only" = { executable = true; source = ./scripts/id-prefix-only; };
       "bin/omnibuild" = { executable = true; source = ./scripts/omnibuild; };
       "bin/ssh-tmux" = { executable = true; source = ./scripts/ssh-tmux; };
+      "bin/sshc" = { executable = true; source = ./scripts/sshc; };
+      "bin/sshc-tmux" = { executable = true; source = ./scripts/sshc-tmux; };
       "bin/ssh-nohostkey" = { executable = true; source = ./scripts/ssh-nohostkey; };
       "bin/ssh-tmux-nohostkey" = { executable = true; source = ./scripts/ssh-tmux-nohostkey; };
       "bin/tarpaulin" = { executable = true; source = ./scripts/tarpaulin; };
@@ -207,6 +209,8 @@ in
 
   # Override tide's context prompt item: hostname only, "root@" kept for root.
   xdg.configFile."fish/conf.d/zz-tide-context.fish".source = tideContextItem;
+
+  imports = [ ./systemd/ssh-master.nix ];
 
   nix.package = pkgs.nix;
   nix.settings = import ./nix.conf.nix;
