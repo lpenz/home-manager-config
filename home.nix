@@ -5,6 +5,11 @@ let
 in
 
 {
+  imports = [
+    ./systemd/ssh-agent.nix
+    ./systemd/ssh-master.nix
+  ];
+
   home = {
     stateVersion = "26.11";
     username = "${user}";
@@ -89,6 +94,8 @@ in
       "bin/gh-watch" = { executable = true; source = ./scripts/gh-watch; };
       "bin/git-commit-msg-conventional" = { executable = true; source = ./scripts/git-commit-msg-conventional; };
       "bin/id-prefix-only" = { executable = true; source = ./scripts/id-prefix-only; };
+      "bin/moshc" = { executable = true; text = (import ./scripts/moshc.nix) { inherit pkgs; }; };
+      "bin/moshc-tmux" = { executable = true; source = ./scripts/moshc-tmux; };
       "bin/omnibuild" = { executable = true; source = ./scripts/omnibuild; };
       "bin/ssh-tmux" = { executable = true; source = ./scripts/ssh-tmux; };
       "bin/sshc" = { executable = true; source = ./scripts/sshc; };
@@ -209,8 +216,6 @@ in
 
   # Override tide's context prompt item: hostname only, "root@" kept for root.
   xdg.configFile."fish/conf.d/zz-tide-context.fish".source = tideContextItem;
-
-  imports = [ ./systemd/ssh-master.nix ];
 
   nix.package = pkgs.nix;
   nix.settings = import ./nix.conf.nix;
