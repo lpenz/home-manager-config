@@ -6,6 +6,7 @@ in
 
 {
   imports = [
+    ./systemd/gpg-agent.nix
     ./systemd/ssh-agent.nix
     ./systemd/ssh-master.nix
   ];
