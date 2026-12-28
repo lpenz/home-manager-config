@@ -17,10 +17,17 @@ if [ -z "$dest" ] || [[ $dest == -* ]]; then
 fi
 
 runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+unit=$(systemd-escape --template=ssh-master@.service -- "$dest")
 
-systemctl --user start "$(systemd-escape --template=ssh-master@.service -- "$dest")"
+cleanup() {
+    systemctl --user stop "$unit"
+}
+trap cleanup EXIT
+trap 'exit 0' HUP INT TERM
 
-exec ssh \
+systemctl --user start "$unit"
+
+ssh \
     "${opts[@]}" \
     -o ForwardAgent=yes \
     -o ForwardX11=yes \
