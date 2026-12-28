@@ -1,4 +1,8 @@
 { pkgs }:
+
+let
+  tmuxSshAgentStatus = pkgs.writeScript "tmux-ssh-agent-status" (import ./scripts/tmux-ssh-agent-status.nix { inherit pkgs; });
+in
 {
   enable = true;
   escapeTime = 0;
@@ -21,7 +25,7 @@
     set-option -g set-titles-string "#W"
     # set-option -g status-right-length 81
     set-option -g status-interval 10
-    set-option -g status-right "#h %Y-%m-%d %H:%M"
+    set-option -g status-right "#(${tmuxSshAgentStatus} #{client_pid}) #h %Y-%m-%d %H:%M"
 
     # window names
     set-option -g automatic-rename on
