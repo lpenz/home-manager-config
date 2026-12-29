@@ -1,0 +1,19 @@
+# -*- mode: snippet -*-
+# name: gdbthis
+# key: gdbthis
+# expand-env: ((yas-indent-line 'fixed))
+# --
+def gdbthis(breaks=None, pid=None, sudo=False):
+    import subprocess
+    import os
+    if pid is None:
+        pid = os.getpid()
+    gdbcmd = ['tmux', 'split-window', '-h']
+    if sudo:
+        gdbcmd.append('sudo')
+    gdbcmd.extend(['gdb', '-p', str(pid)])
+    if breaks:
+        for brk in breaks:
+            gdbcmd.extend(['-ex', 'break ' + brk])
+    gdbcmd.extend(['-ex', 'continue'])
+    subprocess.call(gdbcmd)

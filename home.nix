@@ -6,6 +6,7 @@ in
 
 {
   imports = [
+    ./emacs.nix
     ./systemd/gpg-agent.nix
     ./systemd/ssh-agent.nix
     ./systemd/ssh-master.nix
@@ -171,9 +172,6 @@ in
         '';
       };
       "bin/yamllint".source = "${pkgs.yamllint}/bin/yamllint";
-      # emacs
-      "bin/emacs".source = "${pkgs.emacs}/bin/emacs";
-      "bin/emacsclient".source = "${pkgs.emacs}/bin/emacsclient";
       # export some env vars for bash
       ".nix-environment.bashrc" = {
         text = ''
@@ -185,11 +183,6 @@ in
 
   programs = {
     home-manager.enable = true;
-
-    emacs = {
-      enable = true;
-      package = pkgs.emacs;
-    };
 
     # Fish
     fish = (import ./fish/fish.nix) {
