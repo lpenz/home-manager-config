@@ -1,8 +1,8 @@
 { pkgs }:
 ''
   #!${pkgs.bash}/bin/bash
-  # Wait until ssh-master@<dest> is accepting mux clients on the same
-  # ControlPath that sshc uses and its reverse-forwarded sockets exist.
+  # Wait until ssh-master@<dest> is accepting mux clients on its ControlPath
+  # and its reverse-forwarded sockets exist.
   set -e -x
 
   dest=$1
@@ -15,6 +15,7 @@
          /usr/bin/ssh "''${ssh_mux[@]}" "$dest" /bin/sh -s >/dev/null 2>&1 <<'REMOTE'
   r=''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
   test -S "$r/ssh-agent.sock" &&
+      test -S "$r/gpg-agent.sock" &&
       test -S "$(/usr/bin/gpgconf --homedir "$r/gnupg-forwarded" --list-dirs agent-socket)"
   REMOTE
       then

@@ -10,6 +10,8 @@
   # Clean stale sockets and prepare GNUPGHOME on the remote over one direct
   # connection (remote sshd has StreamLocalBindUnlink=no), and print the remote
   # runtime dir and gpg agent socket path on the last two lines.
+  # The GPG socket lives beside ssh-agent.sock in the remote runtime dir;
+  # gpg finds it through a symlink at the path remote gpgconf expects.
   out=$(/usr/bin/ssh \
       -o BatchMode=yes \
       -o ControlMaster=no \
@@ -20,16 +22,18 @@
   set -e -x
   runtime=''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
   gnupghome="$runtime/gnupg-forwarded"
-  sock=$(/usr/bin/gpgconf --homedir "$gnupghome" --list-dirs agent-socket)
-  mkdir -p "$gnupghome" "$(dirname "$sock")"
+  gpg_sock="$runtime/gpg-agent.sock"
+  expected_sock=$(/usr/bin/gpgconf --homedir "$gnupghome" --list-dirs agent-socket)
+  mkdir -p "$gnupghome" "$(dirname "$expected_sock")"
   chmod 700 "$gnupghome"
   for f in pubring.kbx trustdb.gpg gpg.conf; do
       if [ -e "$HOME/.gnupg/$f" ]; then
           ln -sfn "$HOME/.gnupg/$f" "$gnupghome/$f"
       fi
   done
-  rm -f "$runtime/ssh-agent.sock" "$sock"
-  printf '%s\n%s\n' "$runtime" "$sock"
+  rm -f "$runtime/ssh-agent.sock" "$gpg_sock" "$expected_sock"
+  ln -sfn "$gpg_sock" "$expected_sock"
+  printf '%s\n%s\n' "$runtime" "$gpg_sock"
   REMOTE
   )
 

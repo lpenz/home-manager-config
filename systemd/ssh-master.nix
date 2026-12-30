@@ -6,10 +6,9 @@ let
 in
 {
   # SSH ControlMaster template unit that also reverse-forwards the local SSH
-  # and GPG agent sockets so mosh sessions can use them. Start an instance with:
+  # and GPG agent sockets to %I. Start an instance with:
   #   systemctl --user start ssh-master@HOST
-  # sshc and moshc start instances on demand and never stop them on exit;
-  # stop the unit to disconnect and tear down the forwards.
+  # Stop the unit to disconnect and tear down the forwards.
   # ExecStartPost waits for the control socket and forwarded agent sockets so
   # the start job only completes once everything is ready.
   xdg.configFile."systemd/user/ssh-master@.service".text = ''

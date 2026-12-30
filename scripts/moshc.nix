@@ -27,11 +27,12 @@
 
   # Nix's mosh hardcodes Nix openssh (Nix glibc, no mDNS NSS) and its perl
   # cannot canonicalize .local names, so use Debian's ssh and remote IP mode.
-  # --server prefixes SSH_AUTH_SOCK and GNUPGHOME so mosh-server and its shell
-  # can reach the reverse-forwarded SSH and GPG agent sockets.
+  # --server prefixes XDG_RUNTIME_DIR, SSH_AUTH_SOCK and GNUPGHOME so
+  # mosh-server and its shell resolve the same remote runtime dir and gpgconf
+  # socket path as ssh-master-start, and reach the forwarded agent sockets.
   ${pkgs.mosh}/bin/mosh \
       --client=${pkgs.mosh}/bin/mosh-client \
-      --server="SSH_AUTH_SOCK=$agent_socket GNUPGHOME=$gnupghome mosh-server" \
+      --server="XDG_RUNTIME_DIR=$remote_runtime SSH_AUTH_SOCK=$agent_socket GNUPGHOME=$gnupghome mosh-server" \
       --experimental-remote-ip=remote \
       --ssh="/usr/bin/ssh -o ControlMaster=auto -o ControlPath=$control_path -o ControlPersist=no -o ForwardAgent=no -o ForwardX11=no" \
       "$dest" \
