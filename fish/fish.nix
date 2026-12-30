@@ -54,6 +54,7 @@
     end
   '';
   completions = {
+    gh-watch.body = builtins.readFile ./gh-watch.fish;
     ssh-service.body = builtins.readFile ./ssh-service.fish;
   };
   functions = {
