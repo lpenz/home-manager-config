@@ -1,0 +1,39 @@
+#!/bin/bash
+
+set -e
+
+cmd=${1:-list}
+if [ "$#" -gt 0 ]; then
+    shift
+fi
+
+case "$cmd" in
+    list)
+        if [ "$#" -ne 0 ]; then
+            echo "usage: ssh-service list" >&2
+            exit 2
+        fi
+        systemctl --user list-units --type=service --state=running --no-legend --no-pager 'ssh-master@*.service' |
+            while read -r unit _; do
+                [ -n "$unit" ] || continue
+                host=${unit#ssh-master@}
+                host=${host%.service}
+                printf '%s\n' "$(systemd-escape --unescape -- "$host")"
+            done
+        ;;
+    start|stop)
+        if [ "$#" -ne 1 ] || [ -z "$1" ] || [[ $1 == -* ]]; then
+            echo "usage: ssh-service $cmd HOST" >&2
+            exit 2
+        fi
+        unit=$(systemd-escape --template=ssh-master@.service -- "$1")
+        exec systemctl --user "$cmd" "$unit"
+        ;;
+    -h|--help|help)
+        echo "usage: ssh-service [list | start HOST | stop HOST]"
+        ;;
+    *)
+        echo "usage: ssh-service [list | start HOST | stop HOST]" >&2
+        exit 2
+        ;;
+esac

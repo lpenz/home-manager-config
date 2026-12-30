@@ -53,6 +53,9 @@
         source "$HOME/.fishrc-local.fish"
     end
   '';
+  completions = {
+    ssh-service.body = builtins.readFile ./ssh-service.fish;
+  };
   functions = {
     # Fish's default title prepends "[hostname]" when connected over SSH.
     # Mirror the default, but leave the hostname out of the title.

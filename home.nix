@@ -101,6 +101,7 @@ in
       "bin/sshc" = { executable = true; source = ./scripts/sshc; };
       "bin/sshc-tmux" = { executable = true; source = ./scripts/sshc-tmux; };
       "bin/ssh-nohostkey" = { executable = true; source = ./scripts/ssh-nohostkey; };
+      "bin/ssh-service" = { executable = true; source = ./scripts/ssh-service; };
       "bin/ssh-tmux-nohostkey" = { executable = true; source = ./scripts/ssh-tmux-nohostkey; };
       "bin/tarpaulin" = { executable = true; source = ./scripts/tarpaulin; };
       "bin/tmacs" = { executable = true; source = ./scripts/tmacs; };
