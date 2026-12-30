@@ -2,33 +2,27 @@
 ''
   #!${pkgs.bash}/bin/bash
   # Wait until ssh-master@<dest> is accepting mux clients on the same
-  # ControlPath that sshc uses.
+  # ControlPath that sshc uses and its reverse-forwarded sockets exist.
   set -e -x
 
   dest=$1
   runtime=$2
-  ssh=/usr/bin/ssh
-
-  # ssh -TG expands %C without opening a connection.
-  socket=""
-  while IFS= read -r line; do
-      case "$line" in
-          controlpath\ *) socket="''${line#controlpath }"; break ;;
-      esac
-  done < <("$ssh" -TG -o "ControlPath=$runtime/ssh-control-%C" "$dest")
-
-  if [ -z "$socket" ]; then
-      echo "ssh-master: could not determine ControlPath for $dest" >&2
-      exit 1
-  fi
+  socket="$runtime/ssh-control-%C"
+  ssh_mux=(-o BatchMode=yes -o ControlMaster=no -o "ControlPath=$socket" -o ForwardAgent=no -o ForwardX11=no)
 
   for ((i = 0; i < 50; i++)); do
-      if "$ssh" -o "ControlPath=$socket" -O check "$dest" >/dev/null 2>&1; then
+      if /usr/bin/ssh "''${ssh_mux[@]}" -O check "$dest" >/dev/null 2>&1 && \
+         /usr/bin/ssh "''${ssh_mux[@]}" "$dest" /bin/sh -s >/dev/null 2>&1 <<'REMOTE'
+  r=''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+  test -S "$r/ssh-agent.sock" &&
+      test -S "$(/usr/bin/gpgconf --homedir "$r/gnupg-forwarded" --list-dirs agent-socket)"
+  REMOTE
+      then
           exit 0
       fi
       ${pkgs.coreutils}/bin/sleep 0.2
   done
 
-  echo "ssh-master: control socket $socket for $dest did not become ready" >&2
+  echo "ssh-master: master or forwarded sockets for $dest did not become ready" >&2
   exit 1
 ''

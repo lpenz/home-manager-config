@@ -19,12 +19,6 @@ fi
 runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
 unit=$(systemd-escape --template=ssh-master@.service -- "$dest")
 
-cleanup() {
-    systemctl --user stop "$unit"
-}
-trap cleanup EXIT
-trap 'exit 0' HUP INT TERM
-
 systemctl --user start "$unit"
 
 ssh \
