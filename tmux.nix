@@ -44,6 +44,12 @@ in
     set-option -g prefix 'C-\'
     bind-key 'C-\' send-prefix
 
+    # prompt navigation (uses OSC 133 marks emitted by fish)
+    bind-key -T copy-mode-vi M-k send-keys -X previous-prompt
+    bind-key -T copy-mode-vi M-j send-keys -X next-prompt
+    bind-key M-k { copy-mode ; send-keys -X previous-prompt }
+    bind-key M-j { copy-mode ; send-keys -X next-prompt }
+
     # Tell tmux to use the static symlink for the agent
     set-environment -g SSH_AUTH_SOCK $HOME/.ssh/ssh_auth_sock
 
