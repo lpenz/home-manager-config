@@ -39,6 +39,31 @@ in
     bind-key -T copy-mode-vi v send-keys -X begin-selection
     bind-key -T copy-mode-vi y send-keys -X copy-selection
 
+    # Y: copy from cursor to next prompt (excluding the prompt; no-op if none below)
+    bind-key -T copy-mode-vi Y {
+        set-option -F -p @copy_prompt_abs_y "#{e|+:#{copy_cursor_y},#{e|-:#{history_size},#{scroll_position}}}"
+        set-option -F -p @copy_prompt_scroll "#{scroll_position}"
+        set-option -F -p @copy_prompt_y "#{copy_cursor_y}"
+        set-option -F -p @copy_prompt_x "#{copy_cursor_x}"
+        send-keys -X clear-selection
+        send-keys -X rectangle-off
+        send-keys -X selection-mode char
+        send-keys -X begin-selection
+        send-keys -X next-prompt
+        if-shell -F "#{e|>:#{e|+:#{copy_cursor_y},#{e|-:#{history_size},#{scroll_position}}},#{@copy_prompt_abs_y}}" {
+            send-keys -X cursor-left
+            send-keys -X copy-selection
+            send-keys -X history-bottom
+            if-shell -F "#{@copy_prompt_scroll}" { send-keys -F -X -N "#{@copy_prompt_scroll}" scroll-up }
+            send-keys -X top-line
+            if-shell -F "#{@copy_prompt_y}" { send-keys -F -X -N "#{@copy_prompt_y}" cursor-down }
+            if-shell -F "#{@copy_prompt_x}" { send-keys -F -X -N "#{@copy_prompt_x}" cursor-right }
+            display-message "Copied #{buffer_size} bytes to next prompt"
+        } {
+            send-keys -X clear-selection
+        }
+    }
+
     # prefix: C-\
     unbind-key C-b
     set-option -g prefix 'C-\'
